@@ -1,0 +1,16 @@
+# ── Auto-slot — VPS override ───────────────────────────────────────────
+# Ishlatish: docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d
+#
+# Contabo pattern (localhost-bound): hamma narsa 127.0.0.1'ga bog'lanadi,
+# tashqariga faqat reverse-proxy (nginx/caddy) + TLS orqali chiqadi.
+# API'ga tashqi kirish autoslot.domain.com → reverse-proxy → autoslot-api.
+services:
+  autoslot-api:
+    ports:
+      - "127.0.0.1:8000:8000"   # faqat lokal; reverse-proxy oldida turadi
+    # SellerHub VPS bu yerga https://autoslot.domain.com orqali murojaat qiladi.
+
+  autoslot-db:
+    # Prod parol/backup shu yerda override qilinadi.
+    environment:
+      POSTGRES_PASSWORD: ${AUTOSLOT_DB_PASSWORD}

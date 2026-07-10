@@ -1,0 +1,49 @@
+# ── Auto-slot — LOKAL (Docker Desktop) ────────────────────────────────
+# SellerHub bilan yonma-yon ishlaydi. SellerHub bu servisga
+# http://autoslot-api:8000 (agar bir tarmoqda) yoki
+# http://host.docker.internal:8000 orqali murojaat qiladi.
+services:
+  autoslot-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: autoslot
+      POSTGRES_USER: autoslot
+      POSTGRES_PASSWORD: autoslot
+    volumes:
+      - autoslot_pg:/var/lib/postgresql/data
+    # Lokalda ham port tashqariga ochilmaydi — faqat ichki tarmoq.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autoslot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  autoslot-api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BACKGROUND_WORKER_MODE: "0"   # API loop ishga tushirmaydi
+    ports:
+      - "127.0.0.1:8000:8000"       # lokalda localhost'ga bog'liq
+    depends_on:
+      autoslot-db:
+        condition: service_healthy
+
+  autoslot-worker:
+    build: .
+    restart: unless-stopped
+    command: python worker.py
+    env_file: .env
+    environment:
+      BACKGROUND_WORKER_MODE: "1"   # loop'lar shu container'da
+    volumes:
+      - autoslot_data:/app/data     # file-lock + loglar
+    depends_on:
+      autoslot-db:
+        condition: service_healthy
+
+volumes:
+  autoslot_pg:
+  autoslot_data:

@@ -1,0 +1,10 @@
+Flask
+Flask-Cors
+SQLAlchemy
+requests
+psycopg[binary]
+APScheduler
+pyTelegramBotAPI
+gunicorn
+alembic>=1.13
+pytest>=8.0
